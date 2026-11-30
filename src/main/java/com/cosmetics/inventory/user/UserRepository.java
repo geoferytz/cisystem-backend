@@ -9,6 +9,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 	Optional<UserEntity> findByEmailIgnoreCase(String email);
 
 	List<UserEntity> findAllByOrderByIdDesc();
+	List<UserEntity> findByActiveTrueAndBranch_CodeIgnoreCaseOrderByName(String branch);
 
 	long countByRoles_Name(String name);
 }

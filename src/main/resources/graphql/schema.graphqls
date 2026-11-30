@@ -1,4 +1,22 @@
+enum CalendarKind { REMINDER EVENT }
+enum StickyNoteKind { NOTE TODO }
+type StickyNote { id: ID!, kind: StickyNoteKind!, text: String!, done: Boolean! }
+enum CalendarAction { DONE SNOOZE DISMISS CANCEL }
+type CalendarPerson { id: ID!, name: String! }
+type CalendarItem {
+  id: ID!, title: String!, kind: CalendarKind!, branch: String!,
+  start: String!, end: String, allDay: Boolean!, done: Boolean!, mine: Boolean!
+}
+input CalendarInput {
+  title: String!, kind: CalendarKind!, branch: String!, start: String!, end: String,
+  allDay: Boolean!, leadMinutes: Int!, recipients: [ID!]
+}
+
 type Query {
+  myStickyNotes: [StickyNote!]!
+  calendarItems(branch: String, month: String): [CalendarItem!]!
+  calendarAlerts(branch: String): [CalendarItem!]!
+  calendarInvitees(branch: String): [CalendarPerson!]!
   me: User
   products(filter: ProductFilter): [Product!]!
   product(id: ID!): Product
@@ -59,6 +77,12 @@ type Query {
 }
 
 type Mutation {
+  addStickyNote(kind: StickyNoteKind!, text: String!): StickyNote!
+  editStickyNote(id: ID!, text: String!): StickyNote!
+  setStickyTaskDone(id: ID!, done: Boolean!): StickyNote!
+  deleteStickyNote(id: ID!): Boolean!
+  addCalendarItem(input: CalendarInput!): CalendarItem!
+  calendarAction(id: ID!, action: CalendarAction!): Boolean!
   login(input: LoginInput!): AuthPayload!
   refreshToken: AuthPayload!
 
@@ -661,6 +685,7 @@ type InventoryItem {
   productId: ID!
   sku: String!
   productName: String!
+  sellingPrice: Float
   unitOfMeasure: String
   batchId: ID!
   batchNumber: String!

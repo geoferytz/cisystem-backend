@@ -70,7 +70,8 @@ public class ProductGraphqlController {
 	@QueryMapping
 	@PreAuthorize("isAuthenticated()")
 	public ProductEntity product(@Argument long id, Authentication authentication) {
-		permissionGuard.require(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.VIEW);
+		permissionGuard.requireAny(authentication, PermissionsService.PermissionAction.VIEW,
+				PermissionModule.PRODUCTS, PermissionModule.INVENTORY);
 		return productRepository.findById(id).orElse(null);
 	}
 
@@ -94,9 +95,10 @@ public class ProductGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ProductEntity updateProduct(@Argument UpdateProductInput input, Authentication authentication) {
-		permissionGuard.require(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.EDIT);
+		permissionGuard.requireAny(authentication, PermissionsService.PermissionAction.EDIT,
+				PermissionModule.PRODUCTS, PermissionModule.INVENTORY);
 		return productService.updateProduct(new ProductService.UpdateProductCommand(
 				input.id(),
 				input.sku(),
@@ -166,9 +168,10 @@ public class ProductGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ProductBatchEntity updateBatchNumber(@Argument UpdateBatchNumberInput input, Authentication authentication) {
-		permissionGuard.require(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.EDIT);
+		permissionGuard.requireAny(authentication, PermissionsService.PermissionAction.EDIT,
+				PermissionModule.PRODUCTS, PermissionModule.INVENTORY);
 		return productService.updateBatchNumber(input.batchId(), input.batchNumber());
 	}
 
