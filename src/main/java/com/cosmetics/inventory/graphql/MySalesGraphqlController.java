@@ -45,7 +45,7 @@ public class MySalesGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public MySaleDto createMySale(@Argument CreateMySaleInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.MY_SALES, PermissionsService.PermissionAction.CREATE);
 		var sale = mySalesService.create(
@@ -64,7 +64,7 @@ public class MySalesGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public MySaleDto updateMySale(@Argument UpdateMySaleInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.MY_SALES, PermissionsService.PermissionAction.EDIT);
 		var sale = mySalesService.update(
@@ -83,7 +83,7 @@ public class MySalesGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public boolean deleteMySale(@Argument DeleteMySaleInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.MY_SALES, PermissionsService.PermissionAction.DELETE);
 		return mySalesService.delete(input.id());

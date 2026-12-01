@@ -18,7 +18,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Controller
-@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+@PreAuthorize("isAuthenticated()")
 public class CounterGraphqlController {
     private final CounterCartService service;
     private final PermissionGuard permissions;

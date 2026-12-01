@@ -45,7 +45,7 @@ public class CategoryGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public CategoryEntity createCategory(@Argument CreateCategoryInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.CATEGORIES, PermissionsService.PermissionAction.CREATE);
 		return categoryService.createCategory(new CategoryService.CreateCategoryCommand(
@@ -55,7 +55,7 @@ public class CategoryGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public CategoryEntity updateCategory(@Argument UpdateCategoryInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.CATEGORIES, PermissionsService.PermissionAction.EDIT);
 		return categoryService.updateCategory(new CategoryService.UpdateCategoryCommand(
@@ -67,7 +67,7 @@ public class CategoryGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public boolean deleteCategory(@Argument DeleteCategoryInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.CATEGORIES, PermissionsService.PermissionAction.DELETE);
 		return categoryService.deleteCategory(input.id());

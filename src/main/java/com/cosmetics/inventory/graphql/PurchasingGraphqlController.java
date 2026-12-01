@@ -47,7 +47,7 @@ public class PurchasingGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public PurchaseOrderDto receivePurchase(@Argument ReceivePurchaseInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.CREATE);
 		var po = purchasingService.receivePurchase(
@@ -70,7 +70,7 @@ public class PurchasingGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public PurchaseOrderDto updatePurchase(@Argument UpdatePurchaseInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.EDIT);
 		var po = purchasingService.updatePurchase(
@@ -94,7 +94,7 @@ public class PurchasingGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public boolean deletePurchase(@Argument DeletePurchaseInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.DELETE);
 		return purchasingService.deletePurchase(input.id(), authentication);
@@ -116,9 +116,10 @@ public class PurchasingGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public RepurchaseService.Order submitRepurchase(@Argument RepurchaseService.SubmitCommand input, Authentication authentication) {
-		permissionGuard.require(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.CREATE);
+		permissionGuard.requireAny(authentication, PermissionsService.PermissionAction.CREATE,
+				PermissionModule.PURCHASING, PermissionModule.PRODUCTS);
 		return repurchase.submit(input, authentication);
 	}
 
@@ -132,7 +133,7 @@ public class PurchasingGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public boolean deletePendingRepurchase(@Argument String id, Authentication authentication) {
 		if (!permissionGuard.allows(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.DELETE)) {
 			permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "DELETE_PENDING");

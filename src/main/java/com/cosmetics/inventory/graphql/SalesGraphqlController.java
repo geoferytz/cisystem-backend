@@ -79,7 +79,7 @@ public class SalesGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public SalesOrderDto createSale(@Argument CreateSaleInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.SALES, PermissionsService.PermissionAction.CREATE);
 		var so = salesService.createSale(
@@ -104,7 +104,7 @@ public class SalesGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public SalesOrderDto updateSale(@Argument UpdateSaleInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.SALES, PermissionsService.PermissionAction.EDIT);
 		var existing = salesOrderRepository.findWithLinesById(input.id()).orElseThrow();
@@ -133,7 +133,7 @@ public class SalesGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public boolean deleteSale(@Argument DeleteSaleInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.SALES, PermissionsService.PermissionAction.DELETE);
 		var existing = salesOrderRepository.findWithLinesById(input.id()).orElseThrow();

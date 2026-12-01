@@ -51,7 +51,7 @@ public class StockTransferGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public StockTransferDto createStockTransfer(@Argument CreateStockTransferInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.TRANSFERS, PermissionsService.PermissionAction.CREATE);
 		var t = transferService.create(new StockTransferService.CreateCommand(
@@ -64,21 +64,21 @@ public class StockTransferGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public StockTransferDto dispatchStockTransfer(@Argument StockTransferActionInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.TRANSFERS, PermissionsService.PermissionAction.EDIT);
 		return StockTransferDto.from(transferService.dispatch(input.id(), authentication));
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public StockTransferDto receiveStockTransfer(@Argument StockTransferActionInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.TRANSFERS, PermissionsService.PermissionAction.EDIT);
 		return StockTransferDto.from(transferService.receive(input.id(), authentication));
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public StockTransferDto cancelStockTransfer(@Argument StockTransferActionInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.TRANSFERS, PermissionsService.PermissionAction.DELETE);
 		return StockTransferDto.from(transferService.cancel(input.id(), authentication));

@@ -47,7 +47,7 @@ public class ExpenseGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ExpenseCategoryEntity createExpenseCategory(@Argument CreateExpenseCategoryInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.EXPENSE_CATEGORIES, PermissionsService.PermissionAction.CREATE);
 		return expenseCategoryService.create(new ExpenseCategoryService.CreateExpenseCategoryCommand(
@@ -57,7 +57,7 @@ public class ExpenseGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ExpenseCategoryEntity updateExpenseCategory(@Argument UpdateExpenseCategoryInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.EXPENSE_CATEGORIES, PermissionsService.PermissionAction.EDIT);
 		return expenseCategoryService.update(new ExpenseCategoryService.UpdateExpenseCategoryCommand(
@@ -69,7 +69,7 @@ public class ExpenseGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public boolean deleteExpenseCategory(@Argument DeleteExpenseCategoryInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.EXPENSE_CATEGORIES, PermissionsService.PermissionAction.DELETE);
 		return expenseCategoryService.delete(input.id());
@@ -94,7 +94,7 @@ public class ExpenseGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ExpenseEntity createExpense(@Argument CreateExpenseInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.EXPENSES, PermissionsService.PermissionAction.CREATE);
 		String createdBy = authentication != null ? String.valueOf(authentication.getPrincipal()) : null;
@@ -111,7 +111,7 @@ public class ExpenseGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ExpenseEntity updateExpense(@Argument UpdateExpenseInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.EXPENSES, PermissionsService.PermissionAction.EDIT);
 		LocalDate d = input.date() != null && !input.date().isBlank() ? LocalDate.parse(input.date().trim()) : null;
@@ -127,7 +127,7 @@ public class ExpenseGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public boolean deleteExpense(@Argument DeleteExpenseInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.EXPENSES, PermissionsService.PermissionAction.DELETE);
 		return expenseService.delete(input.id(), authentication);

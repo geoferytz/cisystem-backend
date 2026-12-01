@@ -51,7 +51,7 @@ public class BranchGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("isAuthenticated()")
 	public BranchEntity createBranch(@Argument CreateBranchInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.BRANCHES, PermissionsService.PermissionAction.CREATE);
 		return branchService.createBranch(new BranchService.CreateBranchCommand(
@@ -63,7 +63,7 @@ public class BranchGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("isAuthenticated()")
 	public BranchEntity updateBranch(@Argument UpdateBranchInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.BRANCHES, PermissionsService.PermissionAction.EDIT);
 		return branchService.updateBranch(new BranchService.UpdateBranchCommand(
@@ -77,7 +77,7 @@ public class BranchGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("isAuthenticated()")
 	public boolean deleteBranch(@Argument DeleteBranchInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.BRANCHES, PermissionsService.PermissionAction.DELETE);
 		return branchService.deleteBranch(input.id());

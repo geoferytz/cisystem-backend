@@ -76,7 +76,7 @@ public class ProductGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ProductEntity createProduct(@Argument CreateProductInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.CREATE);
 		return productService.createProduct(new ProductService.CreateProductCommand(
@@ -116,7 +116,7 @@ public class ProductGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ProductEntity setProductStatus(@Argument SetProductStatusInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.EDIT);
 		return productService.setProductStatus(input.id(), input.active());
@@ -128,7 +128,7 @@ public class ProductGraphqlController {
 	 * Products already present (via inventory or registration) are skipped.
 	 */
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	@org.springframework.transaction.annotation.Transactional
 	public int registerProductsToBranch(@Argument RegisterProductsToBranchInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.CREATE);
@@ -155,7 +155,7 @@ public class ProductGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public ProductBatchEntity createBatch(@Argument CreateBatchInput input, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.CREATE);
 		return productService.createBatch(new ProductService.CreateBatchCommand(

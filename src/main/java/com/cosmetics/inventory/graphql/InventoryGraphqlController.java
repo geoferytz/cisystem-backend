@@ -67,7 +67,7 @@ public class InventoryGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	@Transactional
 	public List<InventoryItemDto> writeOffExpired(@Argument String branch, Authentication authentication) {
 		permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "ADJUST");
@@ -95,7 +95,7 @@ public class InventoryGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	@Transactional
 	public InventoryItemDto adjustInventory(@Argument AdjustInventoryInput input, Authentication authentication) {
 		permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "ADJUST");
