@@ -49,3 +49,4 @@
 2026-12-01T16:48:34.001+03:00  INFO 51596 --- [inventory] [nio-8083-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-12-01T16:48:34.003+03:00  INFO 51596 --- [inventory] [nio-8083-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
 2026-12-01T16:48:34.006+03:00  INFO 51596 --- [inventory] [nio-8083-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-01T19:20:43.009+03:00  WARN 51596 --- [inventory] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=2h30m18s571ms455µs400ns).
