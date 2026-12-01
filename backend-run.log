@@ -77,3 +77,8 @@
 2026-12-01T14:54:25.597+03:00  INFO 31932 --- [inventory] [nio-8083-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
 2026-12-01T14:54:25.598+03:00  INFO 31932 --- [inventory] [nio-8083-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
 2026-12-01T14:59:35.138+03:00  INFO 31932 --- [inventory] [nio-8083-exec-4] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='grace@naboo.co.tz'
+2026-12-01T15:17:01.763+03:00  INFO 31932 --- [inventory] [nio-8083-exec-1] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='grace@naboo.co.tz'
+2026-12-01T15:20:37.408+03:00  INFO 31932 --- [inventory] [nio-8083-exec-5] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='grace@naboo.co.tz'
+2026-12-01T15:22:04.112+03:00  INFO 31932 --- [inventory] [nio-8083-exec-7] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
+2026-12-01T15:24:28.017+03:00  INFO 31932 --- [inventory] [nio-8083-exec-7] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='grace@naboo.co.tz'
+2026-12-01T16:02:16.672+03:00  INFO 31932 --- [inventory] [nio-8083-exec-6] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
