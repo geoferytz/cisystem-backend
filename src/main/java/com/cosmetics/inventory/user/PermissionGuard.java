@@ -32,6 +32,19 @@ public class PermissionGuard {
 		}
 	}
 
+	/** Non-throwing check — for "either/or" gates across modules. */
+	@Transactional(readOnly = true)
+	public boolean allows(Authentication authentication, PermissionModule module, PermissionsService.PermissionAction action) {
+		if (authentication == null || authentication.getPrincipal() == null) {
+			return false;
+		}
+		if (hasRole(authentication, "ROLE_ADMIN")) {
+			return true;
+		}
+		UserEntity user = userRepository.findByEmailIgnoreCase(String.valueOf(authentication.getPrincipal())).orElse(null);
+		return user != null && permissionsService.hasPermission(user.getId(), module, action);
+	}
+
 	@Transactional(readOnly = true)
 	public void requireAny(Authentication authentication, PermissionsService.PermissionAction action, PermissionModule... modules) {
 		if (authentication == null || authentication.getPrincipal() == null) {

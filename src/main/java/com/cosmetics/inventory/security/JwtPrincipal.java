@@ -4,6 +4,7 @@ import java.util.List;
 
 public record JwtPrincipal(
 		String subject,
-		List<String> roles
+		List<String> roles,
+		Long sessionId
 ) {
 }

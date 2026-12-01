@@ -342,7 +342,9 @@ public class AlertsReportsGraphqlController {
 	@PreAuthorize("isAuthenticated()")
 	@Transactional(readOnly = true)
 	public InventoryValuationDto inventoryValuation(Authentication authentication, @Argument String branch) {
-		permissionGuard.require(authentication, PermissionModule.REPORTS, PermissionsService.PermissionAction.VIEW);
+		if (!permissionGuard.allows(authentication, PermissionModule.REPORTS, PermissionsService.PermissionAction.VIEW)) {
+			permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "VIEW_VALUE");
+		}
 		String scoped = branchScope.scopeFilter(authentication, branch);
 		double total = inventoryRepository.findAll().stream()
 				.filter(i -> i.getQtyOnHand() > 0)

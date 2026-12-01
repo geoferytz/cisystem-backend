@@ -110,7 +110,8 @@ public class PurchasingGraphqlController {
 	@QueryMapping
 	@PreAuthorize("isAuthenticated()")
 	public List<RepurchaseService.Order> pendingRepurchases(Authentication authentication, @Argument String branch) {
-		permissionGuard.require(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.VIEW);
+		permissionGuard.requireAny(authentication, PermissionsService.PermissionAction.VIEW,
+				PermissionModule.PURCHASING, PermissionModule.INVENTORY);
 		return repurchase.pending(branchScope.scopeFilter(authentication, branch));
 	}
 
@@ -122,16 +123,20 @@ public class PurchasingGraphqlController {
 	}
 
 	@MutationMapping
-	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
+	@PreAuthorize("isAuthenticated()")
 	public RepurchaseService.Order receiveRepurchase(@Argument ReceiveRepurchaseInput input, Authentication authentication) {
-		permissionGuard.require(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.CREATE);
+		if (!permissionGuard.allows(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.CREATE)) {
+			permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "RECEIVE");
+		}
 		return repurchase.receive(input.id(), input.lines(), authentication);
 	}
 
 	@MutationMapping
 	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
 	public boolean deletePendingRepurchase(@Argument String id, Authentication authentication) {
-		permissionGuard.require(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.DELETE);
+		if (!permissionGuard.allows(authentication, PermissionModule.PURCHASING, PermissionsService.PermissionAction.DELETE)) {
+			permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "DELETE_PENDING");
+		}
 		return repurchase.deletePending(id, authentication);
 	}
 

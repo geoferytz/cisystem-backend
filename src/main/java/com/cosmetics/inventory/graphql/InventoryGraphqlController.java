@@ -70,7 +70,7 @@ public class InventoryGraphqlController {
 	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
 	@Transactional
 	public List<InventoryItemDto> writeOffExpired(@Argument String branch, Authentication authentication) {
-		permissionGuard.require(authentication, PermissionModule.INVENTORY, PermissionsService.PermissionAction.EDIT);
+		permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "ADJUST");
 		String scoped = branchScope.scopeFilter(authentication, branch);
 		LocalDate today = LocalDate.now();
 		List<InventoryItemDto> cleared = new ArrayList<>();
@@ -98,7 +98,7 @@ public class InventoryGraphqlController {
 	@PreAuthorize("hasAnyRole('ADMIN','STOREKEEPER')")
 	@Transactional
 	public InventoryItemDto adjustInventory(@Argument AdjustInventoryInput input, Authentication authentication) {
-		permissionGuard.require(authentication, PermissionModule.INVENTORY, PermissionsService.PermissionAction.EDIT);
+		permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "ADJUST");
 		String location = branchScope.resolveLocation(authentication, input.location());
 		var batch = batchRepository.findById(input.batchId()).orElseThrow();
 

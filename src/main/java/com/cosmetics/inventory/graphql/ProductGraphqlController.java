@@ -97,8 +97,9 @@ public class ProductGraphqlController {
 	@MutationMapping
 	@PreAuthorize("isAuthenticated()")
 	public ProductEntity updateProduct(@Argument UpdateProductInput input, Authentication authentication) {
-		permissionGuard.requireAny(authentication, PermissionsService.PermissionAction.EDIT,
-				PermissionModule.PRODUCTS, PermissionModule.INVENTORY);
+		if (!permissionGuard.allows(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.EDIT)) {
+			permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "EDIT_PRODUCT");
+		}
 		return productService.updateProduct(new ProductService.UpdateProductCommand(
 				input.id(),
 				input.sku(),
@@ -170,8 +171,9 @@ public class ProductGraphqlController {
 	@MutationMapping
 	@PreAuthorize("isAuthenticated()")
 	public ProductBatchEntity updateBatchNumber(@Argument UpdateBatchNumberInput input, Authentication authentication) {
-		permissionGuard.requireAny(authentication, PermissionsService.PermissionAction.EDIT,
-				PermissionModule.PRODUCTS, PermissionModule.INVENTORY);
+		if (!permissionGuard.allows(authentication, PermissionModule.PRODUCTS, PermissionsService.PermissionAction.EDIT)) {
+			permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "EDIT_PRODUCT");
+		}
 		return productService.updateBatchNumber(input.batchId(), input.batchNumber());
 	}
 

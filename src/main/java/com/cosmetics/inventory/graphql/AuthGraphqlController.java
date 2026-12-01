@@ -1,6 +1,8 @@
 package com.cosmetics.inventory.graphql;
 
+import com.cosmetics.inventory.security.JwtPrincipal;
 import com.cosmetics.inventory.security.JwtService;
+import com.cosmetics.inventory.security.SessionService;
 import com.cosmetics.inventory.user.UserEntity;
 import com.cosmetics.inventory.user.UserRepository;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -21,11 +23,14 @@ public class AuthGraphqlController {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
+	private final SessionService sessionService;
 
-	public AuthGraphqlController(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+	public AuthGraphqlController(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
+			SessionService sessionService) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
+		this.sessionService = sessionService;
 	}
 
 	@MutationMapping
@@ -48,7 +53,9 @@ public class AuthGraphqlController {
 		}
 
 		List<String> roles = user.getRoles().stream().map(com.cosmetics.inventory.user.RoleEntity::getName).toList();
-		String token = jwtService.createAccessToken(user.getEmail(), roles);
+		// One active session per account: this login signs out every other session.
+		long sessionId = sessionService.start(user.getEmail());
+		String token = jwtService.createAccessToken(user.getEmail(), roles, sessionId);
 		return new AuthPayload(token);
 	}
 
@@ -60,8 +67,22 @@ public class AuthGraphqlController {
 		if (!user.isActive()) {
 			throw new IllegalArgumentException("User is inactive");
 		}
+		// Keep the same session; legacy tokens without a sid start a new one (signing out older sessions).
+		Long sessionId = authentication.getDetails() instanceof JwtPrincipal p ? p.sessionId() : null;
+		if (sessionId == null) {
+			sessionId = sessionService.start(email);
+		}
 		List<String> roles = user.getRoles().stream().map(com.cosmetics.inventory.user.RoleEntity::getName).toList();
-		return new AuthPayload(jwtService.createAccessToken(user.getEmail(), roles));
+		return new AuthPayload(jwtService.createAccessToken(user.getEmail(), roles, sessionId));
+	}
+
+	@MutationMapping
+	@PreAuthorize("isAuthenticated()")
+	public boolean logout(Authentication authentication) {
+		if (authentication.getDetails() instanceof JwtPrincipal p && p.sessionId() != null) {
+			sessionService.revoke(p.sessionId());
+		}
+		return true;
 	}
 
 	@MutationMapping

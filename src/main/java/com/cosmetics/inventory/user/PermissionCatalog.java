@@ -30,9 +30,11 @@ public final class PermissionCatalog {
 				new Action("EDIT_PRICE", "Change prices", "Change buying and selling prices"),
 				new Action("REGISTER_TO_BRANCH", "Add to branch", "Register existing products to a branch")));
 		EXTRAS.put(PermissionModule.INVENTORY, List.of(
-				new Action("RECEIVE", "Receive stock", "Confirm pending receiving orders"),
-				new Action("ADJUST", "Adjust stock", "Correct quantities on hand"),
-				new Action("VIEW_VALUE", "View stock value", "See inventory valuation at cost")));
+				new Action("RECEIVE", "Receive stock", "Confirm pending receiving orders", true),
+				new Action("DELETE_PENDING", "Delete pending order", "Cancel/delete orders waiting for receiving", true),
+				new Action("ADJUST", "Adjust stock", "Correct quantities on hand", true),
+				new Action("EDIT_PRODUCT", "Edit product", "Update product details from the inventory list", true),
+				new Action("VIEW_VALUE", "View stock value", "See inventory valuation at cost", true)));
 		EXTRAS.put(PermissionModule.SALES, List.of(
 				new Action("VIEW_CARDS", "View sales cards", "See Total Sales, Today Collection, Outstanding and Pending summary cards"),
 				new Action("VIEW_ALL_SELLERS", "View all sellers", "See sales made by other users"),

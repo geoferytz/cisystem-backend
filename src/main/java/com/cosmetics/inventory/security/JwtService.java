@@ -31,16 +31,22 @@ public class JwtService {
 	}
 
 	public String createAccessToken(String subject, List<String> roles) {
+		return createAccessToken(subject, roles, null);
+	}
+
+	public String createAccessToken(String subject, List<String> roles, Long sessionId) {
 		Instant now = Instant.now();
 		Instant exp = now.plusSeconds(props.accessTokenMinutes() * 60L);
 
-		return Jwts.builder()
+		var builder = Jwts.builder()
 				.subject(subject)
 				.issuedAt(Date.from(now))
 				.expiration(Date.from(exp))
-				.claim("roles", roles)
-				.signWith(key)
-				.compact();
+				.claim("roles", roles);
+		if (sessionId != null) {
+			builder.claim("sid", sessionId);
+		}
+		return builder.signWith(key).compact();
 	}
 
 	public JwtPrincipal parseAccessToken(String token) {
@@ -56,6 +62,14 @@ public class JwtService {
 				? list.stream().map(String::valueOf).toList()
 				: List.of();
 
-		return new JwtPrincipal(subject, roles);
+		Long sessionId = null;
+		Object sid = claims.get("sid");
+		if (sid instanceof Number n) {
+			sessionId = n.longValue();
+		} else if (sid != null) {
+			sessionId = Long.parseLong(String.valueOf(sid));
+		}
+
+		return new JwtPrincipal(subject, roles, sessionId);
 	}
 }

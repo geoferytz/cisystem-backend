@@ -29,6 +29,8 @@ public class UserPermissionsSchemaPatch implements ApplicationRunner {
 			for (String table : new String[]{"user_permissions", "role_permissions"}) {
 				s.execute("ALTER TABLE " + table + " DROP CONSTRAINT IF EXISTS " + table + "_module_check");
 				s.execute("ALTER TABLE " + table + " ADD CONSTRAINT " + table + "_module_check CHECK (module IN (" + allowed + "))");
+				// EDIT_PRODUCT was briefly non-sensitive and could be auto-saved into rows; sensitive extras must be ticked explicitly.
+				s.execute("UPDATE " + table + " SET extra_actions = btrim(regexp_replace(',' || extra_actions || ',', ',EDIT_PRODUCT,', ',', 'g'), ',') WHERE extra_actions LIKE '%EDIT_PRODUCT%'");
 			}
 		}
 	}
