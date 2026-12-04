@@ -49,3 +49,4 @@
 2026-12-05T00:49:29.573+03:00  INFO 32340 --- [inventory] [nio-8083-exec-6] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-12-05T00:49:29.574+03:00  INFO 32340 --- [inventory] [nio-8083-exec-6] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
 2026-12-05T00:49:29.576+03:00  INFO 32340 --- [inventory] [nio-8083-exec-6] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-05T00:49:40.741+03:00  INFO 32340 --- [inventory] [nio-8083-exec-9] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
