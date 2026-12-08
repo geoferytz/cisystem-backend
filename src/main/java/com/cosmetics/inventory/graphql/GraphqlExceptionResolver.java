@@ -7,12 +7,16 @@ import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
 import graphql.schema.DataFetchingEnvironment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.NoSuchElementException;
 import org.springframework.security.access.AccessDeniedException;
 
 @Component
 public class GraphqlExceptionResolver extends DataFetcherExceptionResolverAdapter {
+	private static final Logger log = LoggerFactory.getLogger(GraphqlExceptionResolver.class);
+
 	@Override
 	protected GraphQLError resolveToSingleError(Throwable ex, DataFetchingEnvironment env) {
 		Throwable root = ex;
@@ -48,6 +52,7 @@ public class GraphqlExceptionResolver extends DataFetcherExceptionResolverAdapte
 					.build();
 		}
 
+		log.error("Unhandled GraphQL error at {}: {}", env.getExecutionStepInfo() != null ? env.getExecutionStepInfo().getPath() : "?", root.toString(), root);
 		return null;
 	}
 }
