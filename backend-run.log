@@ -1463,3 +1463,8 @@ Caused by: org.postgresql.util.PSQLException: ERROR: new row for relation "stock
 2026-12-08T12:04:51.806+03:00  INFO 32340 --- [inventory] [nio-8083-exec-3] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
 2026-12-08T12:43:12.721+03:00  INFO 32340 --- [inventory] [nio-8083-exec-8] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
 2026-12-08T12:43:52.142+03:00  INFO 32340 --- [inventory] [nio-8083-exec-6] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
+2026-12-08T14:17:03.931+03:00  WARN 32340 --- [inventory] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=11m33s774ms726µs200ns).
+2026-12-08T14:20:25.189+03:00  INFO 32340 --- [inventory] [nio-8083-exec-5] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
+2026-12-08T15:03:58.358+03:00  INFO 32340 --- [inventory] [nio-8083-exec-7] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
+2026-12-08T16:35:18.336+03:00  WARN 32340 --- [inventory] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=17m46s74ms931µs100ns).
+2026-12-08T16:38:29.411+03:00  INFO 32340 --- [inventory] [nio-8083-exec-2] c.c.i.graphql.AuthGraphqlController      : Login attempt for email='admin@cisystem.local'
