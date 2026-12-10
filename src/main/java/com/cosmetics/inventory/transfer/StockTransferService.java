@@ -1,6 +1,5 @@
 package com.cosmetics.inventory.transfer;
 
-import com.cosmetics.inventory.branch.BranchRepository;
 import com.cosmetics.inventory.branch.BranchScope;
 import com.cosmetics.inventory.inventory.InventoryItemEntity;
 import com.cosmetics.inventory.inventory.InventoryRepository;
@@ -24,17 +23,15 @@ public class StockTransferService {
 	private final InventoryRepository inventory;
 	private final ProductBatchRepository batches;
 	private final StockMovementRepository movements;
-	private final BranchRepository branchRepository;
 	private final BranchScope branchScope;
 
 	public StockTransferService(StockTransferRepository transfers, InventoryRepository inventory,
 			ProductBatchRepository batches, StockMovementRepository movements,
-			BranchRepository branchRepository, BranchScope branchScope) {
+			BranchScope branchScope) {
 		this.transfers = transfers;
 		this.inventory = inventory;
 		this.batches = batches;
 		this.movements = movements;
-		this.branchRepository = branchRepository;
 		this.branchScope = branchScope;
 	}
 

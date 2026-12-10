@@ -1,6 +1,5 @@
 package com.cosmetics.inventory.graphql;
 
-import com.cosmetics.inventory.transfer.StockTransferEntity;
 import com.cosmetics.inventory.transfer.StockTransferService;
 import com.cosmetics.inventory.user.PermissionGuard;
 import com.cosmetics.inventory.user.PermissionModule;
