@@ -154,6 +154,7 @@ public class ProductService {
 			StockMovementEntity mv = new StockMovementEntity();
 			mv.setType(StockMovementType.IN);
 			mv.setBatch(persistedBatch);
+			mv.setLocation(location);
 			mv.setQuantity(cmd.quantityReceived());
 			mv.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
 			movementRepository.save(mv);

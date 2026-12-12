@@ -134,6 +134,14 @@ public class AlertsReportsGraphqlController {
 			} else if (orderDiscount.compareTo(orderSubtotal) > 0) {
 				orderDiscount = orderSubtotal;
 			}
+			for (var line : so.getLines()) {
+				if (scoped != null && (line.getLocation() == null || !line.getLocation().equalsIgnoreCase(scoped))) {
+					continue;
+				}
+				if (line.getOriginalPrice() != null && line.getOriginalPrice().compareTo(line.getUnitPrice()) > 0) {
+					totalDiscount = totalDiscount.add(line.getOriginalPrice().subtract(line.getUnitPrice()).multiply(BigDecimal.valueOf(line.getQuantity())));
+				}
+			}
 			totalDiscount = totalDiscount.add(orderDiscount);
 
 			for (var line : so.getLines()) {
@@ -250,6 +258,9 @@ public class AlertsReportsGraphqlController {
 						.reduce(BigDecimal.ZERO, BigDecimal::add);
 				acc[0] += netSales.doubleValue();
 				acc[1] += costAmount.doubleValue();
+				if (line.getOriginalPrice() != null && line.getOriginalPrice().compareTo(line.getUnitPrice()) > 0) {
+					acc[2] += line.getOriginalPrice().subtract(line.getUnitPrice()).multiply(BigDecimal.valueOf(line.getQuantity())).doubleValue();
+				}
 			}
 			acc[2] += orderDiscount.doubleValue();
 		}

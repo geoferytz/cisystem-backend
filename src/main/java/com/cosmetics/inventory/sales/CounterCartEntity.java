@@ -74,6 +74,8 @@ public class CounterCartEntity {
         int quantity;
         @Column(nullable = false, precision = 19, scale = 4)
         BigDecimal unitPrice;
+        @Column(precision = 19, scale = 4)
+        BigDecimal originalPrice;
         @Column(nullable = false, length = 120)
         String location;
     }

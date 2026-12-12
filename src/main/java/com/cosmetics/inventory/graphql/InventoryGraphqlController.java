@@ -85,6 +85,7 @@ public class InventoryGraphqlController {
 			StockMovementEntity mv = new StockMovementEntity();
 			mv.setType(StockMovementType.EXPIRED);
 			mv.setBatch(saved.getBatch());
+			mv.setLocation(saved.getLocation());
 			mv.setQuantity(qty);
 			mv.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
 			mv.setNote("Expired stock written off @" + saved.getLocation());
@@ -122,6 +123,7 @@ public class InventoryGraphqlController {
 		StockMovementEntity mv = new StockMovementEntity();
 		mv.setType(StockMovementType.ADJUSTMENT);
 		mv.setBatch(batch);
+		mv.setLocation(location);
 		mv.setQuantity(input.delta());
 		mv.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
 		String note = (input.note() != null && !input.note().isBlank()) ? input.note().trim() : null;

@@ -55,11 +55,13 @@ type Query {
   salesReturns(branch: String, from: String, to: String): [SalesReturn!]!
   salesReturn(id: ID!): SalesReturn
   returnableLines(salesOrderId: ID!): ReturnableSale!
+  discounts: [Discount!]!
+  discount(id: ID!): Discount
   counterProducts(location: String): [CounterProduct!]!
-  pendingCounterCarts: [CounterCart!]!
+  pendingCounterCarts(branch: String): [CounterCart!]!
   counterExpenseCategories: [ExpenseCategory!]!
 
-  mySales: [MySale!]!
+  mySales(branch: String): [MySale!]!
   mySale(id: ID!): MySale
 
   expiryAlerts(days: Int!, branch: String): [ExpiryAlert!]!
@@ -155,9 +157,49 @@ type Mutation {
   updateExpenseCategory(input: UpdateExpenseCategoryInput!): ExpenseCategory!
   deleteExpenseCategory(input: DeleteExpenseCategoryInput!): Boolean!
 
+  saveDiscount(input: SaveDiscountInput!): DiscountPayload!
+  deleteDiscount(id: ID!): Boolean!
   createExpense(input: CreateExpenseInput!): Expense!
   updateExpense(input: UpdateExpenseInput!): Expense!
   deleteExpense(input: DeleteExpenseInput!): Boolean!
+}
+
+enum DiscountType { PERCENT FIXED }
+
+type DiscountProduct {
+  id: ID!
+  sku: String!
+  name: String!
+  sellingPrice: Float
+}
+
+type Discount {
+  id: ID!
+  name: String!
+  type: DiscountType!
+  value: Float!
+  startDate: String
+  endDate: String
+  active: Boolean!
+  branchCode: String
+  products: [DiscountProduct!]!
+}
+
+type DiscountPayload {
+  discount: Discount!
+  belowCostProducts: [String!]!
+}
+
+input SaveDiscountInput {
+  id: ID
+  name: String!
+  type: DiscountType!
+  value: Float!
+  startDate: String
+  endDate: String
+  active: Boolean
+  branchCode: String
+  productIds: [ID!]!
 }
 
 input ExpenseCategoryFilter {
@@ -234,6 +276,7 @@ type MySale {
   createdBy: String
   customer: String
   referenceNumber: String
+  branch: String
   lines: [MySaleLine!]!
 }
 
@@ -423,6 +466,8 @@ type CounterProduct {
   expiryDate: String
   daysToExpiry: Int
   suggestedSellingPrice: Float
+  discountedPrice: Float
+  discountName: String
 }
 
 type CounterCart {
@@ -443,6 +488,7 @@ type CounterCartLine {
   productName: String!
   quantity: Int!
   unitPrice: Float!
+  originalPrice: Float
   location: String!
 }
 
@@ -524,6 +570,8 @@ type SalesOrderLine {
   quantity: Int!
   location: String!
   unitPrice: Float!
+  originalPrice: Float
+  lineDiscount: Float
   deductions: [SalesDeduction!]!
   returnedQuantity: Int!
 }
@@ -703,6 +751,7 @@ type StockMovement {
   createdAt: String!
   createdBy: String
   note: String
+  location: String
 
   batchId: ID!
   batchNumber: String!
@@ -723,6 +772,7 @@ input StockMovementFilter {
   type: String
   productId: ID
   batchId: ID
+  branch: String
 }
 
 input ProductFilter {
@@ -1065,6 +1115,7 @@ input CreateMySaleInput {
   customer: String
   referenceNumber: String
   lines: [CreateMySaleLineInput!]!
+  branch: String
 }
 
 input UpdateMySaleInput {

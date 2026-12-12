@@ -86,6 +86,7 @@ public class PurchasingService {
 			StockMovementEntity mv = new StockMovementEntity();
 			mv.setType(StockMovementType.IN);
 			mv.setBatch(persistedBatch);
+			mv.setLocation(cmd.branch());
 			mv.setQuantity(line.quantityReceived());
 			mv.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
 			mv.setNote(cmd.invoiceNumber() != null ? ("Purchase invoice: " + cmd.invoiceNumber()) : "Purchase received");
@@ -153,6 +154,7 @@ public class PurchasingService {
 			StockMovementEntity mv = new StockMovementEntity();
 			mv.setType(StockMovementType.RETURN);
 			mv.setBatch(batch);
+			mv.setLocation(po.getBranch());
 			mv.setQuantity(qty);
 			mv.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
 			mv.setNote(po.getInvoiceNumber() != null ? ("Purchase rollback invoice: " + po.getInvoiceNumber()) : "Purchase rollback");
@@ -214,6 +216,7 @@ public class PurchasingService {
 			StockMovementEntity mv = new StockMovementEntity();
 			mv.setType(StockMovementType.IN);
 			mv.setBatch(persistedBatch);
+			mv.setLocation(branch);
 			mv.setQuantity(line.quantityReceived());
 			mv.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
 			mv.setNote(invoice != null ? ("Purchase invoice: " + invoice) : "Purchase received");

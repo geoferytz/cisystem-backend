@@ -10,6 +10,7 @@ public record MySaleDto(
 		String createdBy,
 		String customer,
 		String referenceNumber,
+		String branch,
 		List<MySaleLineDto> lines
 ) {
 	public static MySaleDto from(MySaleEntity s) {
@@ -19,6 +20,7 @@ public record MySaleDto(
 				s.getCreatedBy(),
 				s.getCustomer(),
 				s.getReferenceNumber(),
+				s.getBranch(),
 				s.getLines().stream().map(MySaleLineDto::from).toList()
 		);
 	}

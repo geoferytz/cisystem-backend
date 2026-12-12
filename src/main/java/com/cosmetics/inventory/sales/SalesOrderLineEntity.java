@@ -31,6 +31,14 @@ public class SalesOrderLineEntity {
 	@Column(nullable = false, precision = 19, scale = 4)
 	private BigDecimal unitPrice;
 
+	/** Catalog selling price before product discounts; null = no discount applied. */
+	@Column(precision = 19, scale = 4)
+	private BigDecimal originalPrice;
+
+	/** Total product-discount amount on this line (original - unit price) x quantity. */
+	@Column(precision = 19, scale = 4)
+	private BigDecimal lineDiscount;
+
 	@OneToMany(mappedBy = "salesOrderLine", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<SalesDeductionEntity> deductions = new ArrayList<>();
 
@@ -76,6 +84,22 @@ public class SalesOrderLineEntity {
 
 	public void setUnitPrice(BigDecimal unitPrice) {
 		this.unitPrice = unitPrice;
+	}
+
+	public BigDecimal getOriginalPrice() {
+		return originalPrice;
+	}
+
+	public void setOriginalPrice(BigDecimal originalPrice) {
+		this.originalPrice = originalPrice;
+	}
+
+	public BigDecimal getLineDiscount() {
+		return lineDiscount;
+	}
+
+	public void setLineDiscount(BigDecimal lineDiscount) {
+		this.lineDiscount = lineDiscount;
 	}
 
 	public List<SalesDeductionEntity> getDeductions() {

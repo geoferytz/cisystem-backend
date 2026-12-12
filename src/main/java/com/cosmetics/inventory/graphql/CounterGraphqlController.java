@@ -42,16 +42,17 @@ public class CounterGraphqlController {
 
     @QueryMapping
     @PreAuthorize("isAuthenticated()")
-    public List<CounterCartService.CartDto> pendingCounterCarts(Authentication authentication) {
+    public List<CounterCartService.CartDto> pendingCounterCarts(@Argument String branch, Authentication authentication) {
         permissions.requireAny(authentication, PermissionsService.PermissionAction.VIEW, PermissionModule.COUNTER, PermissionModule.SALES);
         String locked = branchScope.lockedBranchCode(authentication);
+        String scope = locked != null ? locked : (branch != null && !branch.isBlank() ? branch.trim() : null);
         var carts = service.pending();
-        if (locked == null) {
+        if (scope == null) {
             return carts;
         }
         return carts.stream()
                 .filter(c -> c.lines() == null || c.lines().isEmpty()
-                        || c.lines().stream().allMatch(l -> l.location() != null && l.location().equalsIgnoreCase(locked)))
+                        || c.lines().stream().allMatch(l -> l.location() != null && l.location().equalsIgnoreCase(scope)))
                 .toList();
     }
 

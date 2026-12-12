@@ -117,7 +117,7 @@ public class StockTransferService {
 			inv.setQtyOnHand(inv.getQtyOnHand() - line.getQuantity());
 			inventory.save(inv);
 			movement(StockMovementType.OUT, inv.getBatch(), line.getQuantity(), authentication,
-					"Transfer " + ref(t) + ": " + t.getFromBranch() + " → " + t.getToBranch());
+					"Transfer " + ref(t) + ": " + t.getFromBranch() + " → " + t.getToBranch(), t.getFromBranch());
 		}
 
 		t.setStatus(StockTransferEntity.Status.DISPATCHED);
@@ -150,7 +150,7 @@ public class StockTransferService {
 			inv.setQtyOnHand(inv.getQtyOnHand() + line.getQuantity());
 			inventory.save(inv);
 			movement(StockMovementType.IN, batch, line.getQuantity(), authentication,
-					"Transfer " + ref(t) + ": " + t.getFromBranch() + " → " + t.getToBranch());
+					"Transfer " + ref(t) + ": " + t.getFromBranch() + " → " + t.getToBranch(), t.getToBranch());
 		}
 
 		t.setStatus(StockTransferEntity.Status.RECEIVED);
@@ -174,10 +174,11 @@ public class StockTransferService {
 		return transfers.lockById(id).orElseThrow(() -> new IllegalArgumentException("Transfer not found"));
 	}
 
-	private void movement(StockMovementType type, ProductBatchEntity batch, int qty, Authentication authentication, String note) {
+	private void movement(StockMovementType type, ProductBatchEntity batch, int qty, Authentication authentication, String note, String location) {
 		StockMovementEntity mv = new StockMovementEntity();
 		mv.setType(type);
 		mv.setBatch(batch);
+		mv.setLocation(location);
 		mv.setQuantity(qty);
 		mv.setCreatedBy(actor(authentication));
 		mv.setNote(note);

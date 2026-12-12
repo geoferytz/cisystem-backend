@@ -22,6 +22,9 @@ public class MySaleEntity {
 	@Column(length = 200)
 	private String customer;
 
+	@Column(length = 40)
+	private String branch = "MAIN";
+
 	@Column(length = 120)
 	private String referenceNumber;
 
@@ -50,6 +53,14 @@ public class MySaleEntity {
 
 	public void setCustomer(String customer) {
 		this.customer = customer;
+	}
+
+	public String getBranch() {
+		return branch != null ? branch : "MAIN";
+	}
+
+	public void setBranch(String branch) {
+		this.branch = branch;
 	}
 
 	public String getReferenceNumber() {

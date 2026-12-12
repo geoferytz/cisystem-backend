@@ -25,6 +25,7 @@ public class MySalesService {
 		validate(cmd);
 
 		MySaleEntity sale = new MySaleEntity();
+		sale.setBranch(cmd.branch() != null && !cmd.branch().isBlank() ? cmd.branch().trim() : "MAIN");
 		sale.setCustomer(trimToNull(cmd.customer()));
 		sale.setReferenceNumber(trimToNull(cmd.referenceNumber()));
 		sale.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
@@ -111,7 +112,7 @@ public class MySalesService {
 		return t.isBlank() ? null : t;
 	}
 
-	public record CreateMySaleCommand(String customer, String referenceNumber, List<CreateMySaleLineCommand> lines) {
+	public record CreateMySaleCommand(String customer, String referenceNumber, List<CreateMySaleLineCommand> lines, String branch) {
 	}
 
 	public record UpdateMySaleCommand(long id, String customer, String referenceNumber, List<CreateMySaleLineCommand> lines) {

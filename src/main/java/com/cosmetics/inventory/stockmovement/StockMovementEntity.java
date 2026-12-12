@@ -20,6 +20,9 @@ public class StockMovementEntity {
 	@JoinColumn(name = "batch_id", nullable = false)
 	private ProductBatchEntity batch;
 
+	@Column(length = 40)
+	private String location = "MAIN";
+
 	@Column(nullable = false)
 	private int quantity;
 
@@ -50,6 +53,14 @@ public class StockMovementEntity {
 
 	public void setBatch(ProductBatchEntity batch) {
 		this.batch = batch;
+	}
+
+	public String getLocation() {
+		return location != null ? location : "MAIN";
+	}
+
+	public void setLocation(String location) {
+		this.location = location;
 	}
 
 	public int getQuantity() {

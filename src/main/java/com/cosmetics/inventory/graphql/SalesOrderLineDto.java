@@ -12,6 +12,8 @@ public record SalesOrderLineDto(
 		int quantity,
 		String location,
 		double unitPrice,
+		Double originalPrice,
+		Double lineDiscount,
 		List<SalesDeductionDto> deductions,
 		int returnedQuantity
 ) {
@@ -29,6 +31,8 @@ public record SalesOrderLineDto(
 				line.getQuantity(),
 				(line.getLocation() == null || line.getLocation().isBlank()) ? "MAIN" : line.getLocation(),
 				line.getUnitPrice().doubleValue(),
+				line.getOriginalPrice() == null ? null : line.getOriginalPrice().doubleValue(),
+				line.getLineDiscount() == null ? null : line.getLineDiscount().doubleValue(),
 				line.getDeductions().stream().map(SalesDeductionDto::from).toList(),
 				returnedQuantity
 		);

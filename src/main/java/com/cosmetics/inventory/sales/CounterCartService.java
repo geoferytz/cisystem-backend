@@ -23,14 +23,16 @@ public class CounterCartService {
     private final SalesService sales;
     private final SalesOrderRepository orders;
     private final com.cosmetics.inventory.branch.BranchScope branchScope;
+    private final com.cosmetics.inventory.discount.DiscountService discountService;
 
-    public CounterCartService(CounterCartRepository carts, ProductRepository products, InventoryRepository inventory, SalesService sales, SalesOrderRepository orders, com.cosmetics.inventory.branch.BranchScope branchScope) {
+    public CounterCartService(CounterCartRepository carts, ProductRepository products, InventoryRepository inventory, SalesService sales, SalesOrderRepository orders, com.cosmetics.inventory.branch.BranchScope branchScope, com.cosmetics.inventory.discount.DiscountService discountService) {
         this.carts = carts;
         this.products = products;
         this.inventory = inventory;
         this.sales = sales;
         this.orders = orders;
         this.branchScope = branchScope;
+        this.discountService = discountService;
     }
 
     @Transactional(readOnly = true)
@@ -65,8 +67,12 @@ public class CounterCartService {
                         else discount = 0.9;
                         suggested = selling.multiply(BigDecimal.valueOf(discount)).setScale(2, RoundingMode.HALF_UP);
                     }
+                    BigDecimal effective = selling == null ? null : discountService.effectivePrice(p, selectedLocation);
+                    BigDecimal discountedPrice = effective != null && selling != null && effective.compareTo(selling) < 0 ? effective : null;
+                    String discountName = discountedPrice == null ? null
+                            : Optional.ofNullable(discountService.bestDiscount(p.getId(), selectedLocation)).map(d -> d.getName()).orElse(null);
                     return new ProductDto(p.getId(), p.getSku(), p.getBarcode(), p.getName(), p.getBrand(), p.getCategory(),
-                            p.getUnitOfMeasure(), selling, available.getOrDefault(p.getId(), 0), batch == null ? null : batch.getBatchNumber(), expiry == null ? null : expiry.toString(), days, suggested);
+                            p.getUnitOfMeasure(), selling, available.getOrDefault(p.getId(), 0), batch == null ? null : batch.getBatchNumber(), expiry == null ? null : expiry.toString(), days, suggested, discountedPrice, discountName);
                 }).toList();
     }
 
@@ -106,8 +112,10 @@ public class CounterCartService {
             line.sku = product.getSku();
             line.productName = product.getName();
             line.quantity = item.quantity();
-            line.unitPrice = product.getSellingPrice();
             line.location = location(item.location());
+            BigDecimal effective = discountService.effectivePrice(product, line.location);
+            line.unitPrice = effective == null ? product.getSellingPrice() : effective;
+            line.originalPrice = line.unitPrice.compareTo(product.getSellingPrice()) < 0 ? product.getSellingPrice() : null;
             if (!keys.add(line.productId + ":" + line.location)) throw new IllegalArgumentException("Combine duplicate products in the cart");
             lines.add(line);
         }
@@ -142,7 +150,8 @@ public class CounterCartService {
             throw new IllegalArgumentException("Discount cannot exceed the sale total");
         }
         for (var line : cart.getLines()) {
-            if (pricedProduct(line.productId).getSellingPrice().compareTo(line.unitPrice) != 0) {
+            BigDecimal current = discountService.effectivePrice(pricedProduct(line.productId), line.location);
+            if (current == null || current.compareTo(line.unitPrice) != 0) {
                 throw new IllegalArgumentException("A selling price changed. Save the cart again to review current prices.");
             }
         }
@@ -214,12 +223,12 @@ public class CounterCartService {
 
     private CartDto dto(CounterCartEntity cart) {
         return new CartDto(cart.getId(), cart.getVersion(), cart.getCustomer(), cart.getReferenceNumber(), cart.getCreatedAt().toString(), cart.getUpdatedAt().toString(), cart.getCreatedBy(), total(cart),
-                cart.getLines().stream().map(l -> new LineDto(l.productId, l.sku, l.productName, l.quantity, l.unitPrice, l.location)).toList());
+                cart.getLines().stream().map(l -> new LineDto(l.productId, l.sku, l.productName, l.quantity, l.unitPrice, l.originalPrice, l.location)).toList());
     }
 
     public record SaveCartCommand(String id, Long version, String customer, String referenceNumber, List<LineCommand> lines) {}
     public record LineCommand(long productId, int quantity, String location) {}
-    public record LineDto(Long productId, String sku, String productName, int quantity, BigDecimal unitPrice, String location) {}
+    public record LineDto(Long productId, String sku, String productName, int quantity, BigDecimal unitPrice, BigDecimal originalPrice, String location) {}
     public record CartDto(String id, long version, String customer, String referenceNumber, String createdAt, String updatedAt, String createdBy, BigDecimal total, List<LineDto> lines) {}
-    public record ProductDto(Long id, String sku, String barcode, String name, String brand, String category, String unitOfMeasure, BigDecimal sellingPrice, int availableQuantity, String batchNumber, String expiryDate, Integer daysToExpiry, BigDecimal suggestedSellingPrice) {}
+    public record ProductDto(Long id, String sku, String barcode, String name, String brand, String category, String unitOfMeasure, BigDecimal sellingPrice, int availableQuantity, String batchNumber, String expiryDate, Integer daysToExpiry, BigDecimal suggestedSellingPrice, BigDecimal discountedPrice, String discountName) {}
 }

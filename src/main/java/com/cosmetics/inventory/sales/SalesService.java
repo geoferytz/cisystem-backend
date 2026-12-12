@@ -200,6 +200,7 @@ public class SalesService {
                 StockMovementEntity mv = new StockMovementEntity();
                 mv.setType(StockMovementType.RETURN);
                 mv.setBatch(batch);
+                mv.setLocation(location);
                 mv.setQuantity(qty);
                 mv.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
                 mv.setNote(so.getReferenceNumber() != null ? ("Sale rollback ref: " + so.getReferenceNumber()) : "Sale rollback");
@@ -224,8 +225,16 @@ public class SalesService {
             SalesOrderLineEntity sol = new SalesOrderLineEntity();
             sol.setProduct(product);
             sol.setQuantity(line.quantity());
-            sol.setUnitPrice(BigDecimal.valueOf(line.unitPrice()));
+            BigDecimal linePrice = BigDecimal.valueOf(line.unitPrice());
+            sol.setUnitPrice(linePrice);
             sol.setLocation(location);
+            // Product-discount audit trail: the catalog price is the reference; anything
+            // the line sells below it is recorded as a product discount.
+            BigDecimal catalogPrice = product.getSellingPrice();
+            if (catalogPrice != null && catalogPrice.compareTo(linePrice) > 0) {
+                sol.setOriginalPrice(catalogPrice);
+                sol.setLineDiscount(catalogPrice.subtract(linePrice).multiply(BigDecimal.valueOf(line.quantity())));
+            }
 
             int remaining = line.quantity();
             LocalDate today = LocalDate.now();
@@ -249,6 +258,7 @@ public class SalesService {
                 StockMovementEntity mv = new StockMovementEntity();
                 mv.setType(StockMovementType.OUT);
                 mv.setBatch(batch);
+                mv.setLocation(location);
                 mv.setQuantity(take);
                 mv.setCreatedBy(authentication != null ? String.valueOf(authentication.getPrincipal()) : null);
                 mv.setNote(ref != null ? ("Sale ref: " + ref) : "Sale");

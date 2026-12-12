@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.cosmetics.inventory.branch.BranchScope;
 import com.cosmetics.inventory.user.PermissionGuard;
 import com.cosmetics.inventory.user.PermissionModule;
 import com.cosmetics.inventory.user.PermissionsService;
@@ -21,19 +22,24 @@ public class MySalesGraphqlController {
 	private final MySalesService mySalesService;
 	private final MySalesRepository mySalesRepository;
 	private final PermissionGuard permissionGuard;
+	private final BranchScope branchScope;
 
-	public MySalesGraphqlController(MySalesService mySalesService, MySalesRepository mySalesRepository, PermissionGuard permissionGuard) {
+	public MySalesGraphqlController(MySalesService mySalesService, MySalesRepository mySalesRepository, PermissionGuard permissionGuard, BranchScope branchScope) {
 		this.mySalesService = mySalesService;
 		this.mySalesRepository = mySalesRepository;
 		this.permissionGuard = permissionGuard;
+		this.branchScope = branchScope;
 	}
 
 	@QueryMapping
 	@PreAuthorize("isAuthenticated()")
 	@Transactional(readOnly = true)
-	public List<MySaleDto> mySales(Authentication authentication) {
+	public List<MySaleDto> mySales(@Argument String branch, Authentication authentication) {
 		permissionGuard.require(authentication, PermissionModule.MY_SALES, PermissionsService.PermissionAction.VIEW);
-		return mySalesService.findAll().stream().map(MySaleDto::from).toList();
+		String scoped = branchScope.scopeFilter(authentication, branch);
+		return mySalesService.findAll().stream()
+				.filter(sl -> scoped == null || sl.getBranch().equalsIgnoreCase(scoped))
+				.map(MySaleDto::from).toList();
 	}
 
 	@QueryMapping
@@ -56,7 +62,8 @@ public class MySalesGraphqlController {
 								l.productName(),
 								l.quantity(),
 								l.unitPrice()
-						)).toList()
+						)).toList(),
+						branchScope.resolveLocation(authentication, input.branch())
 				),
 			authentication
 		);
@@ -89,7 +96,7 @@ public class MySalesGraphqlController {
 		return mySalesService.delete(input.id());
 	}
 
-	public record CreateMySaleInput(String customer, String referenceNumber, List<CreateMySaleLineInput> lines) {
+	public record CreateMySaleInput(String customer, String referenceNumber, List<CreateMySaleLineInput> lines, String branch) {
 	}
 
 	public record UpdateMySaleInput(long id, String customer, String referenceNumber, List<CreateMySaleLineInput> lines) {

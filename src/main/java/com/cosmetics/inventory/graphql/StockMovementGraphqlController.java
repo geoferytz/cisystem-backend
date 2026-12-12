@@ -1,5 +1,6 @@
 package com.cosmetics.inventory.graphql;
 
+import com.cosmetics.inventory.branch.BranchScope;
 import com.cosmetics.inventory.stockmovement.StockMovementRepository;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -18,10 +19,12 @@ import java.util.List;
 public class StockMovementGraphqlController {
 	private final StockMovementRepository stockMovementRepository;
 	private final PermissionGuard permissionGuard;
+	private final BranchScope branchScope;
 
-	public StockMovementGraphqlController(StockMovementRepository stockMovementRepository, PermissionGuard permissionGuard) {
+	public StockMovementGraphqlController(StockMovementRepository stockMovementRepository, PermissionGuard permissionGuard, BranchScope branchScope) {
 		this.stockMovementRepository = stockMovementRepository;
 		this.permissionGuard = permissionGuard;
+		this.branchScope = branchScope;
 	}
 
 	@QueryMapping
@@ -32,15 +35,17 @@ public class StockMovementGraphqlController {
 		String type = filter != null ? filter.type() : null;
 		Long productId = filter != null ? filter.productId() : null;
 		Long batchId = filter != null ? filter.batchId() : null;
+		String branch = branchScope.scopeFilter(authentication, filter != null ? filter.branch() : null);
 
 		return stockMovementRepository.findAllByOrderByCreatedAtDesc().stream()
 				.filter(mv -> type == null || type.isBlank() || mv.getType().name().equalsIgnoreCase(type.trim()))
 				.filter(mv -> productId == null || mv.getBatch().getProduct().getId().equals(productId))
 				.filter(mv -> batchId == null || mv.getBatch().getId().equals(batchId))
+				.filter(mv -> branch == null || mv.getLocation().equalsIgnoreCase(branch))
 				.map(StockMovementDto::from)
 				.toList();
 	}
 
-	public record StockMovementFilter(String type, Long productId, Long batchId) {
+	public record StockMovementFilter(String type, Long productId, Long batchId, String branch) {
 	}
 }

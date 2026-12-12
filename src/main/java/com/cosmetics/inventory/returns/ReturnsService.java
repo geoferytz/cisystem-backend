@@ -201,6 +201,7 @@ public class ReturnsService {
 
 				StockMovementEntity mv = new StockMovementEntity();
 				mv.setBatch(batch);
+				mv.setLocation(location);
 				mv.setQuantity(qty);
 				mv.setCreatedBy(by);
 				if (cond == ReturnCondition.RESALABLE) {
