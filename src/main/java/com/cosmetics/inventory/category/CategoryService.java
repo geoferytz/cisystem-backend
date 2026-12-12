@@ -38,6 +38,7 @@ public class CategoryService {
 		CategoryEntity c = new CategoryEntity();
 		c.setName(cmd.name().trim());
 		c.setDescription(cmd.description());
+		c.setBranch(cmd.branch() != null && !cmd.branch().isBlank() ? cmd.branch().trim().toUpperCase() : null);
 		return categoryRepository.save(c);
 	}
 
@@ -72,7 +73,7 @@ public class CategoryService {
 		return true;
 	}
 
-	public record CreateCategoryCommand(String name, String description) {
+	public record CreateCategoryCommand(String name, String description, String branch) {
 	}
 
 	public record UpdateCategoryCommand(long id, String name, String description, Boolean active) {

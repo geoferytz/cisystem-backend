@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 
+import com.cosmetics.inventory.branch.BranchScope;
 import com.cosmetics.inventory.user.PermissionGuard;
 import com.cosmetics.inventory.user.PermissionModule;
 import com.cosmetics.inventory.user.PermissionsService;
@@ -21,11 +22,13 @@ public class CategoryGraphqlController {
 	private final CategoryService categoryService;
 	private final CategoryRepository categoryRepository;
 	private final PermissionGuard permissionGuard;
+	private final BranchScope branchScope;
 
-	public CategoryGraphqlController(CategoryService categoryService, CategoryRepository categoryRepository, PermissionGuard permissionGuard) {
+	public CategoryGraphqlController(CategoryService categoryService, CategoryRepository categoryRepository, PermissionGuard permissionGuard, BranchScope branchScope) {
 		this.categoryService = categoryService;
 		this.categoryRepository = categoryRepository;
 		this.permissionGuard = permissionGuard;
+		this.branchScope = branchScope;
 	}
 
 	@QueryMapping
@@ -34,7 +37,10 @@ public class CategoryGraphqlController {
 		permissionGuard.require(authentication, PermissionModule.CATEGORIES, PermissionsService.PermissionAction.VIEW);
 		String query = filter != null ? filter.query() : null;
 		Boolean active = filter != null ? filter.active() : null;
-		return categoryService.findCategories(query, active);
+		String branch = branchScope.scopeFilter(authentication, filter != null ? filter.branch() : null);
+		return categoryService.findCategories(query, active).stream()
+				.filter(c -> branch == null || c.getBranch().equalsIgnoreCase(branch))
+				.toList();
 	}
 
 	@QueryMapping
@@ -50,7 +56,8 @@ public class CategoryGraphqlController {
 		permissionGuard.require(authentication, PermissionModule.CATEGORIES, PermissionsService.PermissionAction.CREATE);
 		return categoryService.createCategory(new CategoryService.CreateCategoryCommand(
 				input.name(),
-				input.description()
+				input.description(),
+				input.branch() != null && !input.branch().isBlank() ? branchScope.resolveLocation(authentication, input.branch()) : branchScope.lockedBranchCode(authentication)
 		));
 	}
 
@@ -73,10 +80,10 @@ public class CategoryGraphqlController {
 		return categoryService.deleteCategory(input.id());
 	}
 
-	public record CategoryFilter(String query, Boolean active) {
+	public record CategoryFilter(String query, Boolean active, String branch) {
 	}
 
-	public record CreateCategoryInput(String name, String description) {
+	public record CreateCategoryInput(String name, String description, String branch) {
 	}
 
 	public record UpdateCategoryInput(long id, String name, String description, Boolean active) {

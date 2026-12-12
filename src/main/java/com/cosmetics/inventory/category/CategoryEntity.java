@@ -15,6 +15,10 @@ public class CategoryEntity {
 	@Column(length = 500)
 	private String description;
 
+	/** Null = global (all branches); otherwise the owning branch code. */
+	@Column(length = 40)
+	private String branch;
+
 	@Column(nullable = false)
 	private boolean active = true;
 
@@ -36,6 +40,14 @@ public class CategoryEntity {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public String getBranch() {
+		return branch != null ? branch : "MAIN";
+	}
+
+	public void setBranch(String branch) {
+		this.branch = branch;
 	}
 
 	public boolean isActive() {

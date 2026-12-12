@@ -681,6 +681,7 @@ type Category {
   id: ID!
   name: String!
   description: String
+  branch: String
   active: Boolean!
 }
 
@@ -789,11 +790,13 @@ input RegisterProductsToBranchInput {
 input CategoryFilter {
   query: String
   active: Boolean
+  branch: String
 }
 
 input CreateCategoryInput {
   name: String!
   description: String
+  branch: String
 }
 
 input UpdateCategoryInput {
