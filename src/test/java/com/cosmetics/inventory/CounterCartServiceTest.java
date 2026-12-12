@@ -24,7 +24,8 @@ class CounterCartServiceTest {
     private final SalesService sales = mock(SalesService.class);
     private final SalesOrderRepository orders = mock(SalesOrderRepository.class);
     private final BranchScope branchScope = mock(BranchScope.class);
-    private final CounterCartService service = new CounterCartService(carts, products, inventory, sales, orders, branchScope);
+    private final com.cosmetics.inventory.discount.DiscountService discounts = mock(com.cosmetics.inventory.discount.DiscountService.class);
+    private final CounterCartService service = new CounterCartService(carts, products, inventory, sales, orders, branchScope, discounts);
     private final UsernamePasswordAuthenticationToken user = new UsernamePasswordAuthenticationToken("cashier", null);
     private final String id = UUID.randomUUID().toString();
     private ProductEntity product;
@@ -38,6 +39,10 @@ class CounterCartServiceTest {
         product.setName("Moisturizer");
         product.setSellingPrice(new BigDecimal("12.50"));
         when(products.findById(1L)).thenReturn(Optional.of(product));
+        when(discounts.effectivePrice(any(), any())).thenAnswer(call -> {
+            ProductEntity pr = call.getArgument(0);
+            return pr == null ? null : pr.getSellingPrice();
+        });
         when(carts.lockById(id)).thenAnswer(call -> Optional.ofNullable(persisted));
         when(carts.saveAndFlush(any())).thenAnswer(call -> {
             persisted = call.getArgument(0);
