@@ -57,6 +57,8 @@ type Query {
   returnableLines(salesOrderId: ID!): ReturnableSale!
   discounts: [Discount!]!
   discount(id: ID!): Discount
+  branding(branch: String): Branding
+  brandingOverride(branch: String): Branding
   counterProducts(location: String): [CounterProduct!]!
   pendingCounterCarts(branch: String): [CounterCart!]!
   counterExpenseCategories: [ExpenseCategory!]!
@@ -159,6 +161,7 @@ type Mutation {
 
   saveDiscount(input: SaveDiscountInput!): DiscountPayload!
   deleteDiscount(id: ID!): Boolean!
+  saveBranding(input: SaveBrandingInput!): Branding
   createExpense(input: CreateExpenseInput!): Expense!
   updateExpense(input: UpdateExpenseInput!): Expense!
   deleteExpense(input: DeleteExpenseInput!): Boolean!
@@ -1196,4 +1199,23 @@ input StockTransferLineInput {
 
 input StockTransferActionInput {
   id: ID!
+}
+
+type Branding {
+  title: String
+  description: String
+  primaryColor: String
+  logoData: String
+  contactEmail: String
+  contactPhone: String
+}
+
+input SaveBrandingInput {
+  branch: String
+  title: String
+  description: String
+  primaryColor: String
+  logoData: String
+  contactEmail: String
+  contactPhone: String
 }

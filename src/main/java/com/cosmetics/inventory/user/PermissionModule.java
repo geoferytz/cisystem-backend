@@ -19,5 +19,6 @@ public enum PermissionModule {
 	USERS_ROLES,
 	BRANCHES,
 	TRANSFERS,
-	DISCOUNTS
+	DISCOUNTS,
+	SETTINGS
 }
