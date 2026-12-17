@@ -59,6 +59,9 @@ type Query {
   discount(id: ID!): Discount
   branding(branch: String): Branding
   brandingOverride(branch: String): Branding
+  stockMovementsPage(filter: StockMovementFilter, page: Int, size: Int): StockMovementPage
+  salesOrdersPage(branch: String, from: String, to: String, query: String, page: Int, size: Int): SalesOrderPage
+  salesStats(branch: String, todayStart: String): SalesStats
   counterProducts(location: String): [CounterProduct!]!
   pendingCounterCarts(branch: String): [CounterCart!]!
   counterExpenseCategories: [ExpenseCategory!]!
@@ -1218,4 +1221,24 @@ input SaveBrandingInput {
   logoData: String
   contactEmail: String
   contactPhone: String
+}
+
+type StockMovementPage {
+  items: [StockMovement!]!
+  totalCount: Int!
+  page: Int!
+  size: Int!
+}
+
+type SalesOrderPage {
+  items: [SalesOrder!]!
+  totalCount: Int!
+  page: Int!
+  size: Int!
+}
+
+type SalesStats {
+  totalSalesValue: Float!
+  todayCollectionValue: Float!
+  orderCount: Int!
 }

@@ -3,7 +3,9 @@ package com.cosmetics.inventory.category;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "categories")
+@Table(name = "categories", indexes = {
+		@Index(name = "idx_categories_branch", columnList = "branch")
+})
 public class CategoryEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

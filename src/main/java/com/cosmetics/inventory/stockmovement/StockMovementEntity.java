@@ -6,7 +6,11 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "stock_movements")
+@Table(name = "stock_movements", indexes = {
+		@Index(name = "idx_movements_location_created", columnList = "location, created_at"),
+		@Index(name = "idx_movements_type", columnList = "type"),
+		@Index(name = "idx_movements_batch", columnList = "batch_id")
+})
 public class StockMovementEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

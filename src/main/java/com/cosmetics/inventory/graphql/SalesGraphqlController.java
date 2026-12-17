@@ -31,10 +31,12 @@ public class SalesGraphqlController {
 	private final com.cosmetics.inventory.returns.SalesReturnRepository salesReturnRepository;
 	private final com.cosmetics.inventory.returns.SalesReturnLineRepository salesReturnLineRepository;
 	private final com.cosmetics.inventory.whatsapp.WhatsAppReceiptDispatcher whatsappReceipts;
+	private final com.cosmetics.inventory.sales.SalesStatsService salesStatsService;
 
 	public SalesGraphqlController(SalesService salesService, SalesOrderRepository salesOrderRepository, PermissionGuard permissionGuard, BranchScope branchScope, UserRepository userRepository, PasswordEncoder passwordEncoder,
 			com.cosmetics.inventory.returns.SalesReturnRepository salesReturnRepository, com.cosmetics.inventory.returns.SalesReturnLineRepository salesReturnLineRepository,
-			com.cosmetics.inventory.whatsapp.WhatsAppReceiptDispatcher whatsappReceipts) {
+			com.cosmetics.inventory.whatsapp.WhatsAppReceiptDispatcher whatsappReceipts,
+			com.cosmetics.inventory.sales.SalesStatsService salesStatsService) {
 		this.whatsappReceipts = whatsappReceipts;
 		this.salesService = salesService;
 		this.salesOrderRepository = salesOrderRepository;
@@ -44,6 +46,7 @@ public class SalesGraphqlController {
 		this.passwordEncoder = passwordEncoder;
 		this.salesReturnRepository = salesReturnRepository;
 		this.salesReturnLineRepository = salesReturnLineRepository;
+		this.salesStatsService = salesStatsService;
 	}
 
 	@QueryMapping
@@ -76,6 +79,83 @@ public class SalesGraphqlController {
 						returnedValueByOrder.getOrDefault(o.getId(), java.math.BigDecimal.ZERO), exchangeOrderIds.contains(o.getId()),
 						returnByExchangeOrder.get(o.getId())))
 				.toList();
+	}
+
+	/**
+	 * Paginated branch-scoped browse: filtering, search and sorting happen in SQL,
+	 * only the requested page crosses the wire. This is what /sales uses — the
+	 * unpaginated variant above stays for small bounded consumers.
+	 */
+	@QueryMapping
+	@PreAuthorize("isAuthenticated()")
+	@Transactional(readOnly = true)
+	public SalesOrderPage salesOrdersPage(@Argument String branch, @Argument String from, @Argument String to,
+										  @Argument String query, @Argument Integer page, @Argument Integer size,
+										  Authentication authentication) {
+		permissionGuard.require(authentication, PermissionModule.SALES, PermissionsService.PermissionAction.VIEW);
+		String scoped = branchScope.scopeFilter(authentication, branch);
+		String normalizedBranch = scoped == null || scoped.isBlank() ? null : scoped.trim().toUpperCase();
+		java.time.Instant fromInstant = parseInstant(from);
+		java.time.Instant toInstant = parseInstant(to);
+		String q = query == null || query.isBlank() ? null : "%" + query.trim().toLowerCase() + "%";
+		int p = page == null || page < 0 ? 0 : page;
+		int sz = size == null || size < 1 ? 20 : Math.min(size, 200);
+
+		org.springframework.data.domain.Page<com.cosmetics.inventory.sales.SalesOrderEntity> result =
+				salesOrderRepository.searchPage(normalizedBranch, fromInstant, toInstant, q, org.springframework.data.domain.PageRequest.of(p, sz));
+
+		java.util.Map<Long, Integer> returnedByLine = new java.util.HashMap<>();
+		for (Object[] row : salesReturnLineRepository.sumReturnedQuantityByLine()) {
+			returnedByLine.put((Long) row[0], ((Number) row[1]).intValue());
+		}
+		java.util.Map<Long, java.math.BigDecimal> returnedValueByOrder = new java.util.HashMap<>();
+		java.util.Set<Long> exchangeOrderIds = new java.util.HashSet<>();
+		java.util.Map<Long, com.cosmetics.inventory.returns.SalesReturnEntity> returnByExchangeOrder = new java.util.HashMap<>();
+		for (var r : salesReturnRepository.findAllWithLines()) {
+			returnedValueByOrder.merge(r.getOriginalSalesOrder().getId(), r.getReturnValue(), java.math.BigDecimal::add);
+			if (r.getExchangeSalesOrder() != null) {
+				exchangeOrderIds.add(r.getExchangeSalesOrder().getId());
+				returnByExchangeOrder.put(r.getExchangeSalesOrder().getId(), r);
+			}
+		}
+
+		java.util.List<SalesOrderDto> items = result.getContent().stream()
+				.map(o -> SalesOrderDto.from(o, returnedByLine,
+						returnedValueByOrder.getOrDefault(o.getId(), java.math.BigDecimal.ZERO), exchangeOrderIds.contains(o.getId()),
+						returnByExchangeOrder.get(o.getId())))
+				.toList();
+		return new SalesOrderPage(items, result.getTotalElements(), p, sz);
+	}
+
+	private static java.time.Instant parseInstant(String raw) {
+		if (raw == null || raw.isBlank()) return null;
+		try {
+			return java.time.Instant.parse(raw.trim());
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/** Summary-card totals computed in SQL — never requires loading orders. */
+	@QueryMapping
+	@PreAuthorize("isAuthenticated()")
+	@Transactional(readOnly = true)
+	public SalesStatsDto salesStats(@Argument String branch, @Argument String todayStart, Authentication authentication) {
+		permissionGuard.require(authentication, PermissionModule.SALES, PermissionsService.PermissionAction.VIEW);
+		String scoped = branchScope.scopeFilter(authentication, branch);
+		String normalizedBranch = scoped == null || scoped.isBlank() ? null : scoped.trim().toUpperCase();
+		java.time.Instant start = parseInstant(todayStart);
+		if (start == null) {
+			start = java.time.Instant.now().minus(java.time.Duration.ofDays(1));
+		}
+		var stats = salesStatsService.stats(normalizedBranch, start);
+		return new SalesStatsDto(stats.totalSalesValue().doubleValue(), stats.todayCollectionValue().doubleValue(), stats.orderCount());
+	}
+
+	public record SalesOrderPage(java.util.List<SalesOrderDto> items, long totalCount, int page, int size) {
+	}
+
+	public record SalesStatsDto(double totalSalesValue, double todayCollectionValue, long orderCount) {
 	}
 
 	@MutationMapping

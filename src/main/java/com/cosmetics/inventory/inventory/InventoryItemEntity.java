@@ -6,7 +6,9 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "inventory", uniqueConstraints = {
+@Table(name = "inventory", indexes = {
+		@Index(name = "idx_inventory_location", columnList = "location")
+}, uniqueConstraints = {
 		@UniqueConstraint(name = "uq_inventory_batch_location", columnNames = {"batch_id", "location"})
 })
 public class InventoryItemEntity {

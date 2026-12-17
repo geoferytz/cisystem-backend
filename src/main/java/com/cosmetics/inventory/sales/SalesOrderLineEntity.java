@@ -8,7 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "sales_order_lines")
+@Table(name = "sales_order_lines", indexes = {
+		@Index(name = "idx_sol_location", columnList = "location"),
+		@Index(name = "idx_sol_order", columnList = "sales_order_id")
+})
 public class SalesOrderLineEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

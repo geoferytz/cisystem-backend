@@ -7,7 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "sales_orders")
+@Table(name = "sales_orders", indexes = {
+		@Index(name = "idx_sales_orders_sold_at", columnList = "sold_at"),
+		@Index(name = "idx_sales_orders_customer", columnList = "customer_id")
+})
 public class SalesOrderEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

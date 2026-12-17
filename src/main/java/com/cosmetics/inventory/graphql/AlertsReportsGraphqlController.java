@@ -357,12 +357,8 @@ public class AlertsReportsGraphqlController {
 			permissionGuard.requireExtra(authentication, PermissionModule.INVENTORY, "VIEW_VALUE");
 		}
 		String scoped = branchScope.scopeFilter(authentication, branch);
-		double total = inventoryRepository.findAll().stream()
-				.filter(i -> i.getQtyOnHand() > 0)
-				.filter(i -> scoped == null || i.getLocation().equalsIgnoreCase(scoped))
-				.mapToDouble(i -> i.getQtyOnHand() * i.getBatch().getCostPrice().doubleValue())
-				.sum();
-		return new InventoryValuationDto(total);
+		String normalized = scoped == null || scoped.isBlank() ? null : scoped.trim().toUpperCase();
+		return new InventoryValuationDto(inventoryRepository.sumStockValue(normalized).doubleValue());
 	}
 
 	@QueryMapping
